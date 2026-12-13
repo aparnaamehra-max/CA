@@ -114,6 +114,19 @@ document.getElementById("leadForm").addEventListener("submit", async (event) => 
     document.getElementById("questionsArea").classList.remove("hidden");
     document.getElementById("auditTop").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
+    const message = String(error.message || "").toLowerCase();
+    if (message.includes("activation") || message.includes("activate form")) {
+      // FormSubmit queues submissions until the inbox owner activates the endpoint.
+      // Let the visitor continue so the initial lead isn't blocked by this one-time step.
+      capturedLeadEmail = email;
+      status.textContent = "Your email has been registered and the audit is ready. The inbox owner needs to complete a one-time email activation; submissions will be forwarded after that confirmation.";
+      status.style.color = "var(--amber)";
+      document.getElementById("leadGate").classList.add("hidden");
+      document.getElementById("auditTop").classList.remove("hidden");
+      document.getElementById("questionsArea").classList.remove("hidden");
+      document.getElementById("auditTop").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     status.textContent = error.message + " Your assessment has not been unlocked. Please retry.";
     status.style.color = "var(--red)";
     button.disabled = false;
